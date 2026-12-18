@@ -11,7 +11,6 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -19,8 +18,8 @@ import (
 	"github.com/krishnassh/gophertube/internal/types"
 )
 
-// Pre-compiled regex for better performance
-var ytInitialDataRegex = regexp.MustCompile(`(?s)var ytInitialData = (\{.*?\});`)
+// ytInitialDataMarker precedes the JSON blob embedded in the results page.
+var ytInitialDataMarker = []byte("var ytInitialData = ")
 
 // Optimized HTTP client with better connection pooling
 var httpClient = &http.Client{
@@ -36,13 +35,13 @@ var httpClient = &http.Client{
 
 // Video extraction with early termination
 func extractVideosFromJSON(data []byte, limit int) ([]types.Video, error) {
-	m := ytInitialDataRegex.FindSubmatch(data)
-	if len(m) < 2 {
+	start := bytes.Index(data, ytInitialDataMarker)
+	if start < 0 {
 		return nil, errors.New("ytInitialData not found")
 	}
-
+	// Decode exactly one JSON value; a regex would stop at a "};" inside a string.
 	var root map[string]interface{}
-	if err := json.Unmarshal(m[1], &root); err != nil {
+	if err := json.NewDecoder(bytes.NewReader(data[start+len(ytInitialDataMarker):])).Decode(&root); err != nil {
 		return nil, err
 	}
 
