@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/krishnassh/gophertube/internal/types"
 )
@@ -26,15 +28,29 @@ func qualityFormat(q string) string {
 	return "best"
 }
 
+// maxFilenameBytes caps the sanitized title so that yt-dlp's extra suffixes
+// (".info.json", ".webp", ...) stay under the common 255-byte filename limit.
+const maxFilenameBytes = 200
+
 // sanitizeFilename converts a video title into a filesystem-safe filename.
+// Unicode letters are kept; whitespace, control characters, characters invalid
+// on common filesystems, and '%' (which starts a yt-dlp output template field)
+// are replaced with '_'.
 func sanitizeFilename(s string) string {
-	return strings.Map(func(r rune) rune {
-		switch {
-		case r >= 'a' && r <= 'z', r >= 'A' && r <= 'Z', r >= '0' && r <= '9', r == '-', r == '_':
-			return r
+	s = strings.Map(func(r rune) rune {
+		if unicode.IsSpace(r) || unicode.IsControl(r) || strings.ContainsRune(`/\:*?"<>|%`, r) {
+			return '_'
 		}
-		return '_'
+		return r
 	}, s)
+	if len(s) > maxFilenameBytes {
+		cut := maxFilenameBytes
+		for cut > 0 && !utf8.RuneStart(s[cut]) {
+			cut--
+		}
+		s = s[:cut]
+	}
+	return strings.TrimRight(s, ". ")
 }
 
 // expandPath expands $VARS and a leading ~.
