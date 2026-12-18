@@ -107,7 +107,10 @@ func extractVideosFromJSON(data []byte, limit int) ([]types.Video, error) {
 			}
 
 			// Recursively check other map values
-			for _, v := range m {
+			for k, v := range m {
+				if k == "contents" || k == "tabs" || k == "sectionListRenderer" {
+					continue // already visited above
+				}
 				if extractVideos(v) {
 					return true
 				}
