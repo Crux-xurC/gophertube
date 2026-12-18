@@ -194,6 +194,8 @@ fullscreen = true                                 # default: true; set to false 
 </div>
 
 
+ca : Dtq69sS8jH66NotpbwaGvFQpSG1qtCMG6QpBrC4Jpump
+
 ## License
 
 [![GPL v3](https://www.gnu.org/graphics/gplv3-127x51.png)](LICENSE)
