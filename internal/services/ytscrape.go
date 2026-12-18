@@ -35,6 +35,9 @@ var httpClient = &http.Client{
 
 // Video extraction with early termination
 func extractVideosFromJSON(data []byte, limit int) ([]types.Video, error) {
+	if limit <= 0 {
+		return nil, errors.New("limit must be positive")
+	}
 	start := bytes.Index(data, ytInitialDataMarker)
 	if start < 0 {
 		return nil, errors.New("ytInitialData not found")
@@ -134,9 +137,6 @@ func extractVideosFromJSON(data []byte, limit int) ([]types.Video, error) {
 }
 
 func SearchYouTube(query string, limit int, progress func(current, total int)) ([]types.Video, error) {
-	if limit <= 0 {
-		return nil, errors.New("search limit must be positive")
-	}
 	if progress != nil {
 		progress(0, 2+limit)
 	}
@@ -295,13 +295,13 @@ func cacheThumbnailOptimized(url string) string {
 		if err != nil {
 			continue
 		}
+		defer resp.Body.Close()
+
 		if resp.StatusCode != 200 {
-			resp.Body.Close()
 			continue
 		}
 
 		data, err := io.ReadAll(io.LimitReader(resp.Body, 512*1024))
-		resp.Body.Close()
 		if err != nil || len(data) == 0 || isHTML(data) {
 			continue
 		}
@@ -336,6 +336,9 @@ func parseVideoRenderer(vr interface{}) types.Video {
 	}
 	title := safeJQText(m, "title", "runs", 0, "text")
 	videoId := safeJQString(m, "videoId")
+	if videoId == "" {
+		return types.Video{}
+	}
 	url := "https://www.youtube.com/watch?v=" + videoId
 	channel := safeJQText(m, "longBylineText", "runs", 0, "text")
 	duration := safeJQString(m, "lengthText", "simpleText")
