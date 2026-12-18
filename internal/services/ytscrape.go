@@ -293,13 +293,13 @@ func cacheThumbnailOptimized(url string) string {
 		if err != nil {
 			continue
 		}
-		defer resp.Body.Close()
-
 		if resp.StatusCode != 200 {
+			resp.Body.Close()
 			continue
 		}
 
 		data, err := io.ReadAll(io.LimitReader(resp.Body, 512*1024))
+		resp.Body.Close()
 		if err != nil || len(data) == 0 || isHTML(data) {
 			continue
 		}
