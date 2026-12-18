@@ -193,9 +193,6 @@ fullscreen = true                                 # default: true; set to false 
   </table>
 </div>
 
-
-ca : Dtq69sS8jH66NotpbwaGvFQpSG1qtCMG6QpBrC4Jpump
-
 ## License
 
 [![GPL v3](https://www.gnu.org/graphics/gplv3-127x51.png)](LICENSE)
@@ -211,3 +208,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 ---
 
+### 🪙 Pump.fun GTUBE Coin
+
+**CA:** `Dtq69sS8jH66NotpbwaGvFQpSG1qtCMG6QpBrC4Jpump`
+
+[![Pump.fun](https://img.shields.io/badge/Pump.fun-View%20Coin-00D18C?style=for-the-badge)](https://pump.fun/coin/Dtq69sS8jH66NotpbwaGvFQpSG1qtCMG6QpBrC4Jpump)
