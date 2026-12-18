@@ -160,7 +160,15 @@ func (a *app) download(v types.Video, quality string) error {
 		return err
 	}
 	format := qualityFormat(quality)
-	out := filepath.Join(dir, sanitizeFilename(v.Title)+".%(ext)s")
+	name := sanitizeFilename(v.Title)
+	if name == "" {
+		_, name, _ = strings.Cut(v.URL, "v=") // avoid a hidden ".ext" file
+		if name == "" {
+			name = "video"
+		}
+	}
+	// yt-dlp treats '%' in the output template as a field; escape the directory.
+	out := strings.ReplaceAll(dir, "%", "%%") + string(filepath.Separator) + name + ".%(ext)s"
 
 	args := []string{"-f", format, "-o", out, "--write-info-json", "--write-thumbnail", "--convert-thumbnails", "jpg"}
 	if format == "bestaudio" {
