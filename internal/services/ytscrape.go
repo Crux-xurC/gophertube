@@ -132,6 +132,9 @@ func extractVideosFromJSON(data []byte, limit int) ([]types.Video, error) {
 }
 
 func SearchYouTube(query string, limit int, progress func(current, total int)) ([]types.Video, error) {
+	if limit <= 0 {
+		return nil, errors.New("search limit must be positive")
+	}
 	if progress != nil {
 		progress(0, 2+limit)
 	}
