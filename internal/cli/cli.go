@@ -44,5 +44,9 @@ func Action(_ context.Context, cmd *cli.Command) error {
 	}
 	ApplyTheme(cmd.String(FlagTheme))
 	guardTerminal()
-	return (&app{cmd: cmd}).run()
+	a := &app{cmd: cmd}
+	if list := cmd.String(FlagList); list != "" {
+		return a.listScreen(list)
+	}
+	return a.run()
 }

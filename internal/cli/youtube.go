@@ -43,7 +43,8 @@ func rowIndex(row string, n int) (int, bool) {
 }
 
 // pickVideo lists videos with a thumbnail preview. Tab loads more results, in
-// which case the extended list is returned along with the chosen index.
+// which case the extended list is returned along with the chosen index. An
+// empty query means a fixed list (--list), which has no more to load.
 func (a *app) pickVideo(query string, videos []types.Video, cursor int) ([]types.Video, int, error) {
 	filter := ""
 	for {
@@ -78,6 +79,11 @@ func (a *app) pickVideo(query string, videos []types.Video, cursor int) ([]types
 			return videos, picked, nil
 		}
 
+		if query == "" {
+			cursor = picked
+			notify(S.Muted.Render("No more results."))
+			continue
+		}
 		more, err := searchVideos(query, len(videos)+a.searchLimit())
 		switch {
 		case err != nil:

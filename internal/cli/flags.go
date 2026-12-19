@@ -20,6 +20,7 @@ const (
 	FlagDownloadsPath = "downloads-path"
 	FlagTheme         = "theme"
 	FlagFullscreen    = "fullscreen"
+	FlagList          = "list"
 
 	defaultConfigPath    = "$HOME/.config/gophertube/gophertube.toml"
 	defaultDownloadsPath = "$HOME/Videos/GopherTube"
@@ -81,6 +82,11 @@ func Flags() []cli.Flag {
 				toml.TOML("fullscreen", altsrc.NewStringPtrSourcer(&confPath)),
 			),
 			Value: true,
+		},
+		&cli.StringFlag{
+			Name:      FlagList,
+			Usage:     "browse the videos of `FILE` (JSON Lines) instead of searching",
+			TakesFile: true,
 		},
 	}
 }

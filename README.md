@@ -126,6 +126,11 @@ nix run github:KrishnaSSH/GopherTube
 - Select between Search Youtube, Search Downloads, Settings, Quit. and press enter.
 - Use up down keys or j/k to move, Enter to play, Tab to load more, Esc to go back and ctrl-c to close
 - search something and mpv opens to play selected video.
+- Browse your own list instead of searching: `gophertube --list list.jsonl`. One JSON object per line; only `url` (http or https) is required:
+
+  ```json
+  {"url": "https://www.youtube.com/watch?v=aircAruvnKk", "title": "...", "author": "...", "duration": "18:40", "views": "...", "published": "...", "thumbnail": "https://..."}
+  ```
 
 
 ---
